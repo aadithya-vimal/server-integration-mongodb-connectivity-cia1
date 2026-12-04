@@ -2,7 +2,8 @@
 // Output:
 // {"name":"Ananya Reddy","age":21,"city":"Bengaluru"}
 
-const selectName = require("./names");
+const selectName =
+  typeof module === "undefined" ? window.selectName : require("./names");
 
 const student = {
   name: selectName(),

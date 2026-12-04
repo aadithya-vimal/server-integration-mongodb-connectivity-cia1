@@ -7,7 +7,8 @@
 //   <department>CSE</department>
 // </student>
 
-const selectName = require("./names");
+const selectName =
+  typeof module === "undefined" ? window.selectName : require("./names");
 
 const studentXml = `<?xml version="1.0" encoding="UTF-8"?>
 <student>

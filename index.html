@@ -25,6 +25,7 @@
       }
 
       pre {
+        min-height: 1.5rem;
         margin-bottom: 0;
         padding: 1rem;
         overflow-x: auto;
@@ -32,80 +33,152 @@
         border-radius: 4px;
         white-space: pre-wrap;
       }
+
+      iframe {
+        display: none;
+      }
     </style>
   </head>
   <body>
     <h1>Practical Outputs</h1>
+    <p>Q6–Q10 need an internet connection.</p>
 
     <section>
       <h2>Q1 — Create JSON object</h2>
-      <pre>{
-  "name": "Aarav Sharma",
-  "age": 21,
-  "department": "IT"
-}</pre>
+      <button class="run-button" data-question="q1" data-script="practical/q01_create_json_object.js">Run Q1</button>
+      <pre class="output" id="q1">Waiting for output.</pre>
     </section>
 
     <section>
       <h2>Q2 — Access JSON properties</h2>
-      <pre>Name: Diya Patel
-City: Bangalore</pre>
+      <button class="run-button" data-question="q2" data-script="practical/q02_access_json_properties.js">Run Q2</button>
+      <pre class="output" id="q2">Waiting for output.</pre>
     </section>
 
     <section>
       <h2>Q3 — Parse JSON string</h2>
-      <pre>Student name: Vihaan Kumar</pre>
+      <button class="run-button" data-question="q3" data-script="practical/q03_parse_json_string.js">Run Q3</button>
+      <pre class="output" id="q3">Waiting for output.</pre>
     </section>
 
     <section>
       <h2>Q4 — Stringify object</h2>
-      <pre>{"name":"Ananya Reddy","age":21,"city":"Bengaluru"}</pre>
+      <button class="run-button" data-question="q4" data-script="practical/q04_stringify_object.js">Run Q4</button>
+      <pre class="output" id="q4">Waiting for output.</pre>
     </section>
 
     <section>
       <h2>Q5 — Create XML document</h2>
-      <pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
-&lt;student&gt;
-  &lt;name&gt;Arjun Nair&lt;/name&gt;
-  &lt;age&gt;21&lt;/age&gt;
-  &lt;department&gt;CSE&lt;/department&gt;
-&lt;/student&gt;</pre>
+      <button class="run-button" data-question="q5" data-script="practical/q05_create_xml_document.js">Run Q5</button>
+      <pre class="output" id="q5">Waiting for output.</pre>
     </section>
 
     <section>
       <h2>Q6 — Fetch user name</h2>
-      <pre>User name: Isha Mehta</pre>
+      <button class="run-button" data-question="q6" data-script="practical/q06_fetch_user_name.js">Run Q6</button>
+      <pre class="output" id="q6">Waiting for output.</pre>
     </section>
 
     <section>
       <h2>Q7 — Fetch user phone</h2>
-      <pre>Phone number: 1-463-123-4447</pre>
+      <button class="run-button" data-question="q7" data-script="practical/q07_fetch_user_phone.js">Run Q7</button>
+      <pre class="output" id="q7">Waiting for output.</pre>
     </section>
 
     <section>
       <h2>Q8 — Display names for all users</h2>
-      <p>Names may differ each time the script runs.</p>
-      <pre>Aarav Sharma
-Diya Patel
-Vihaan Kumar
-Ananya Reddy
-Arjun Nair
-Isha Mehta
-Kabir Singh
-Meera Iyer
-Advik Joshi
-Saanvi Gupta</pre>
+      <button class="run-button" data-question="q8" data-script="practical/q08_fetch_all_user_names.js">Run Q8</button>
+      <pre class="output" id="q8">Waiting for output.</pre>
     </section>
 
     <section>
       <h2>Q9 — Fetch company details</h2>
-      <pre>Company name: Kabir Singh
-Website: https://aadithyavimal.pages.dev</pre>
+      <button class="run-button" data-question="q9" data-script="practical/q09_fetch_company_details.js">Run Q9</button>
+      <pre class="output" id="q9">Waiting for output.</pre>
     </section>
 
     <section>
       <h2>Q10 — Fetch with error handling</h2>
-      <pre>User name: Meera Iyer</pre>
+      <button class="run-button" data-question="q10" data-script="practical/q10_fetch_with_catch.js">Run Q10</button>
+      <pre class="output" id="q10">Waiting for output.</pre>
     </section>
+
+    <script>
+      const activeFrames = new Map();
+
+      window.addEventListener("message", (event) => {
+        const frameInfo = activeFrames.get(event.source);
+
+        if (
+          !frameInfo ||
+          !event.data ||
+          event.data.question !== frameInfo.question
+        ) {
+          return;
+        }
+
+        const output = frameInfo.output;
+        if (output.dataset.hasOutput !== "true") {
+          output.textContent = "";
+          output.dataset.hasOutput = "true";
+        }
+        output.textContent += `${event.data.text}\n`;
+      });
+
+      function runQuestion(button) {
+        const question = button.dataset.question;
+        const scriptPath = button.dataset.script;
+        const output = document.getElementById(question);
+        const section = button.closest("section");
+        const previousFrame = section.querySelector("iframe");
+
+        if (previousFrame) {
+          activeFrames.delete(previousFrame.contentWindow);
+          previousFrame.remove();
+        }
+
+        output.textContent = "Running...";
+        output.dataset.hasOutput = "false";
+
+        const frame = document.createElement("iframe");
+        section.append(frame);
+        activeFrames.set(frame.contentWindow, { question, output });
+
+        const bridge = `
+          <script>
+            const question = ${JSON.stringify(question)};
+            const sendOutput = (...values) => {
+              const text = values.map((value) => String(value)).join(" ");
+              parent.postMessage({ question, text }, "*");
+            };
+            console.log = sendOutput;
+            console.error = sendOutput;
+            window.addEventListener("error", (event) => sendOutput("Error:", event.message));
+            window.addEventListener("unhandledrejection", (event) => {
+              const reason = event.reason && event.reason.message
+                ? event.reason.message
+                : event.reason;
+              sendOutput("Error:", reason);
+            });
+          <\/script>
+        `;
+
+        frame.srcdoc = `<!doctype html>
+          <html>
+            <head>
+              <script src="practical/names.js"><\/script>
+              ${bridge}
+            </head>
+            <body>
+              <script src="${scriptPath}"><\/script>
+            </body>
+          </html>`;
+      }
+
+      document.querySelectorAll(".run-button").forEach((button) => {
+        button.addEventListener("click", () => runQuestion(button));
+        runQuestion(button);
+      });
+    </script>
   </body>
 </html>

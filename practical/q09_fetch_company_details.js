@@ -3,7 +3,8 @@
 // Company name: Kabir Singh
 // Website: https://aadithyavimal.pages.dev
 
-const selectName = require("./names");
+const selectName =
+  typeof module === "undefined" ? window.selectName : require("./names");
 
 fetch("https://jsonplaceholder.typicode.com/users/4")
   .then((response) => response.json())

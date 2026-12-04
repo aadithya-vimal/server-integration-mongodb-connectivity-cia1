@@ -3,7 +3,8 @@
 // Name: Diya Patel
 // City: Bangalore
 
-const selectName = require("./names");
+const selectName =
+  typeof module === "undefined" ? window.selectName : require("./names");
 
 const student = {
   name: selectName(),

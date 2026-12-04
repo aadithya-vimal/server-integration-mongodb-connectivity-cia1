@@ -2,7 +2,8 @@
 // Output:
 // Student name: Vihaan Kumar
 
-const selectName = require("./names");
+const selectName =
+  typeof module === "undefined" ? window.selectName : require("./names");
 
 const studentJson = JSON.stringify({ name: selectName(), age: 21 });
 const student = JSON.parse(studentJson);

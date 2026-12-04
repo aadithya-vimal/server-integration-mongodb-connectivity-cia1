@@ -11,7 +11,8 @@
 // Advik Joshi
 // Saanvi Gupta
 
-const selectName = require("./names");
+const selectName =
+  typeof module === "undefined" ? window.selectName : require("./names");
 
 fetch("https://jsonplaceholder.typicode.com/users")
   .then((response) => response.json())

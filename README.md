@@ -17,7 +17,7 @@ node practical/q01_create_json_object.js
 
 Replace `q01_create_json_object.js` with the required question file.
 
-Open `index.html` in a browser to view the expected output for all practicals in separate sections.
+Open `index.html` in a browser to run each practical script and display its output in a separate section. Use a section's **Run** button to run it again.
 
 ## Practical solutions
 

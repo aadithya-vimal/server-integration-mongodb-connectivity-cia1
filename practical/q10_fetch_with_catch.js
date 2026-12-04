@@ -2,7 +2,8 @@
 // Output:
 // User name: Meera Iyer
 
-const selectName = require("./names");
+const selectName =
+  typeof module === "undefined" ? window.selectName : require("./names");
 
 fetch("https://jsonplaceholder.typicode.com/users/1")
   .then((response) => {

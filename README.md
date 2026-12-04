@@ -1,4 +1,6 @@
 # Server Integration and MongoDB Connectivity — CIA 1
+## Aadithya Vimal - 2462302
+## 6BTCSDS
 
 This repository contains **Section B (Practical)** solutions only.
 
